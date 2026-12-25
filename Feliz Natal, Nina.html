@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Natal, Nina</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        wine: {
+                            950: '#1a0407',
+                            900: '#2a080d',
+                            800: '#3f0d15',
+                            700: '#5a141f',
+                        },
+                        gold: {
+                            200: '#f3e5ab',
+                            300: '#e8d07c',
+                            400: '#d4af37',
+                            500: '#b89427',
+                            600: '#8f711a',
+                        },
+                        cream: {
+                            50: '#fdfaf5',
+                            100: '#f8f2e6',
+                            200: '#efe4d0',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #1a0407;
+            color: #fdfaf5;
+            overflow-x: hidden;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* Background Snow Canvas */
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Celebration Hearts/Stars Canvas */
+        #celebration-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        .gold-glow {
+            text-shadow: 0 0 24px rgba(212, 175, 55, 0.4);
+        }
+
+        .card-glass {
+            background: rgba(42, 8, 13, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #f3e5ab 0%, #d4af37 50%, #b89427 100%);
+            box-shadow: 0 6px 24px rgba(212, 175, 55, 0.32);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.48);
+        }
+
+        .btn-gold:active {
+            transform: translateY(0);
+        }
+
+        /* Love letter reveal animation */
+        .letter-wrapper {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 1.1s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.9s ease;
+        }
+
+        .letter-wrapper.open {
+            max-height: 2200px;
+            opacity: 1;
+        }
+
+        /* Gentle floating animation */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .animate-float {
+            animation: floatSlow 4.5s ease-in-out infinite;
+        }
+
+        /* Subtle unlock pulse */
+        @keyframes unlockGlow {
+            0% { transform: scale(1); box-shadow: 0 0 0 rgba(212, 175, 55, 0); }
+            50% { transform: scale(1.18); box-shadow: 0 0 32px rgba(212, 175, 55, 0.75); }
+            100% { transform: scale(1.06); box-shadow: 0 0 22px rgba(212, 175, 55, 0.5); }
+        }
+
+        .lock-unlocked {
+            animation: unlockGlow 0.6s ease forwards;
+            background: linear-gradient(135deg, #f3e5ab, #d4af37);
+            border-color: #f3e5ab !important;
+            color: #1a0407 !important;
+        }
+
+        /* Reveal on scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold-400 selection:text-wine-950">
+
+    <!-- Canvas for background snow -->
+    <canvas id="snow-canvas"></canvas>
+    <!-- Canvas for golden hearts & stars celebration -->
+    <canvas id="celebration-canvas"></canvas>
+
+    <main class="relative z-10">
+
+        <!-- 1. HERO SECTION -->
+        <section class="min-h-screen flex flex-col items-center justify-center px-6 py-16 text-center relative">
+            <div class="mb-6 animate-float text-gold-400">
+                <i data-lucide="sparkles" class="w-11 h-11 mx-auto"></i>
+            </div>
+
+            <p class="text-gold-200 tracking-[0.35em] uppercase text-xs sm:text-sm mb-4 font-light">
+                24 de Dezembro de 2026
+            </p>
+
+            <h1 class="font-serif text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-cream-50 gold-glow leading-tight mb-5">
+                Feliz Natal, <span class="italic text-gold-400 font-semibold">Nina</span>
+            </h1>
+
+            <div class="w-28 h-px bg-gradient-to-r from-transparent via-gold-400 to-transparent my-5"></div>
+
+            <p class="font-serif italic text-xl sm:text-2xl md:text-3xl text-cream-200 max-w-xl mx-auto mb-10 font-light">
+                "O meu melhor presente é você"
+            </p>
+
+            <a href="#carta" class="btn-gold text-wine-950 font-semibold tracking-wider uppercase text-xs sm:text-sm px-8 py-4 rounded-full inline-flex items-center gap-3">
+                <span>Abrir a minha surpresa</span>
+                <i data-lucide="arrow-down" class="w-4 h-4"></i>
+            </a>
+
+            <div class="absolute bottom-8 left-1/2 -translate-x-1/2 opacity-50">
+                <div class="w-px h-12 bg-gradient-to-b from-gold-400 to-transparent"></div>
+            </div>
+        </section>
+
+        <!-- 2. INTERACTIVE LOVE LETTER SECTION -->
+        <section id="carta" class="py-20 px-4 sm:px-6 max-w-3xl mx-auto reveal">
+            <div class="text-center mb-10">
+                <span class="text-gold-400 text-xs uppercase tracking-[0.3em] font-medium">Para você, meu amor</span>
+                <h2 class="font-serif text-3xl sm:text-4xl text-cream-50 mt-2">Uma Carta de Natal</h2>
+                <div class="w-16 h-px bg-gold-400/50 mx-auto mt-4"></div>
+            </div>
+
+            <div class="card-glass rounded-3xl p-6 sm:p-10 md:p-12 shadow-2xl relative overflow-hidden">
+                <!-- Decorative gold corners -->
+                <div class="absolute top-4 left-4 w-7 h-7 border-t border-l border-gold-400/40 rounded-tl-lg"></div>
+                <div class="absolute top-4 right-4 w-7 h-7 border-t border-r border-gold-400/40 rounded-tr-lg"></div>
+                <div class="absolute bottom-4 left-4 w-7 h-7 border-b border-l border-gold-400/40 rounded-bl-lg"></div>
+                <div class="absolute bottom-4 right-4 w-7 h-7 border-b border-r border-gold-400/40 rounded-br-lg"></div>
+
+                <!-- Closed Envelope View -->
+                <div id="envelope-front" class="text-center py-8 sm:py-12">
+                    <p class="font-serif italic text-cream-200 text-lg sm:text-xl mb-8">
+                        Toque no selo dourado para abrir a sua carta...
+                    </p>
+                    <button type="button" id="open-letter-btn" aria-label="Abrir carta de amor" class="group relative inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-br from-wine-700 to-wine-950 border-2 border-gold-400 shadow-[0_0_28px_rgba(212,175,55,0.35)] hover:scale-105 active:scale-95 transition-transform focus:outline-none">
+                        <i data-lucide="heart" class="w-10 h-10 text-gold-400 fill-gold-400 group-hover:scale-110 transition-transform"></i>
+                    </button>
+                    <p class="text-gold-200/70 text-xs uppercase tracking-[0.25em] mt-6">Com amor, para Nina</p>
+                </div>
+
+                <!-- Opened Letter Content -->
+                <div id="letter-content" class="letter-wrapper">
+                    <div class="bg-cream-50 text-wine-950 rounded-2xl p-6 sm:p-10 shadow-inner font-serif leading-relaxed space-y-5 text-base sm:text-lg border border-gold-200">
+                        <p class="text-2xl sm:text-3xl italic font-semibold text-wine-800 mb-3">
+                            Minha querida Nina,
+                        </p>
+
+                        <p>
+                            Dizem que o tempo é uma medida exata, dessas que cabem num relógio ou num calendário de fim de ano. Eu, sinceramente, passei a desconfiar disso desde o dia daquele café em que te conheci. Naquele encontro, parecia que a gente tinha acabado de sentar à mesa e, quando me dei conta, a xícara já estava fria, a conversa já tinha atravessado mil assuntos e o mundo lá fora tinha ficado em segundo plano.
+                        </p>
+
+                        <p>
+                            O curioso é que, de lá para cá, os dias não apenas passaram: eles ganharam asas. É quase um paradoxo: como pode a vida correr tão rápido ao seu lado e, ao mesmo tempo, deixar em mim a sensação de que cada instante contigo tem um peso enorme, inesquecível? As semanas voam quando o assunto rende, quando o riso escapa fácil e quando a gente transforma a rotina mais simples em memória boa.
+                        </p>
+
+                        <p>
+                            E talvez seja exatamente por isso — por esse jeito quase injusto com que o tempo acelera perto de você — que bate em mim essa vontade constante de viver grudado em ti. Não é pressa, é fome de presença. É o desejo genuíno de esticar cada manhã, de dividir o silêncio confortável do fim do dia e de não perder um único detalhe da tua companhia.
+                        </p>
+
+                        <p class="font-semibold text-wine-800">
+                            Neste Natal, enquanto espero a tua volta, fico aqui fazendo planos e imaginando a gente de novo sem olhar para o relógio. Porque, se o tempo vai continuar voando, que voe com a gente bem perto um do outro. Te amo, Nina.
+                        </p>
+
+                        <div class="pt-5 text-right border-t border-gold-200/70">
+                            <p class="text-2xl italic font-semibold text-wine-900">Com carinho, Felipe</p>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-6">
+                        <button type="button" id="close-letter-btn" class="text-gold-200/80 hover:text-gold-200 text-xs uppercase tracking-[0.2em] underline underline-offset-4 transition-colors">
+                            Dobrar a carta
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. MOTIVOS PELOS QUAIS EU TE AMO -->
+        <section class="py-20 px-4 sm:px-6 max-w-5xl mx-auto reveal">
+            <div class="text-center mb-14">
+                <span class="text-gold-400 text-xs uppercase tracking-[0.3em] font-medium">Pequenos detalhes</span>
+                <h2 class="font-serif text-3xl sm:text-4xl text-cream-50 mt-2">Motivos pelos quais eu te amo</h2>
+                <div class="w-16 h-px bg-gold-400/50 mx-auto mt-4"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+                <div class="card-glass rounded-2xl p-8 text-center hover:border-gold-400/60 transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-14 h-14 rounded-full bg-wine-800 border border-gold-400/40 flex items-center justify-center mx-auto mb-5 text-gold-400">
+                        <i data-lucide="coffee" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="font-serif text-xl text-gold-200 mb-3">Aquele nosso café</h3>
+                    <p class="text-cream-200/90 text-sm sm:text-base leading-relaxed font-light">
+                        Desde o primeiro encontro em que a xícara esfriou e o mundo parou, eu soube que estar com você seria diferente de tudo.
+                    </p>
+                </div>
+
+                <div class="card-glass rounded-2xl p-8 text-center hover:border-gold-400/60 transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-14 h-14 rounded-full bg-wine-800 border border-gold-400/40 flex items-center justify-center mx-auto mb-5 text-gold-400">
+                        <i data-lucide="heart" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="font-serif text-xl text-gold-200 mb-3">O seu carinho</h3>
+                    <p class="text-cream-200/90 text-sm sm:text-base leading-relaxed font-light">
+                        Seu riso fácil, seu abraço que acalma e o jeito leve com que você transforma qualquer dia comum em memória inesquecível.
+                    </p>
+                </div>
+
+                <div class="card-glass rounded-2xl p-8 text-center hover:border-gold-400/60 transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-14 h-14 rounded-full bg-wine-800 border border-gold-400/40 flex items-center justify-center mx-auto mb-5 text-gold-400">
+                        <i data-lucide="clock" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="font-serif text-xl text-gold-200 mb-3">O tempo com você</h3>
+                    <p class="text-cream-200/90 text-sm sm:text-base leading-relaxed font-light">
+                        Ao seu lado os dias voam e, ainda assim, cada segundo tem um valor imenso. Só quero viver grudado em você.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. O SEU PRESENTE DE NATAL (3 GOLDEN PADLOCKS GAME + CHALET CHOICE) -->
+        <section id="presente" class="py-20 px-4 sm:px-6 max-w-4xl mx-auto reveal">
+            <div class="text-center mb-10">
+                <span class="text-gold-400 text-xs uppercase tracking-[0.3em] font-medium">Uma surpresa especial</span>
+                <h2 class="font-serif text-3xl sm:text-4xl text-cream-50 mt-2">O Seu Presente de Natal</h2>
+                <div class="w-16 h-px bg-gold-400/50 mx-auto mt-4"></div>
+            </div>
+
+            <!-- Mini-game: 3 Golden Padlocks -->
+            <div id="gift-game-container" class="card-glass rounded-3xl p-6 sm:p-10 shadow-2xl">
+                <div class="text-center mb-8">
+                    <p class="font-serif italic text-gold-200 text-lg sm:text-xl mb-2">
+                        Desbloqueie os 3 cadeados dourados para descobrir o seu presente
+                    </p>
+                    <p class="text-cream-200/75 text-sm font-light">
+                        Responda às 3 perguntinhas rápidas sobre a gente.
+                    </p>
+                </div>
+
+                <!-- Padlocks row -->
+                <div class="flex items-center justify-center gap-6 sm:gap-12 mb-8">
+                    <div id="lock-1" class="flex flex-col items-center gap-2">
+                        <div class="lock-icon w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-wine-950 border-2 border-gold-400/50 flex items-center justify-center text-gold-400/80 transition-all duration-500">
+                            <i data-lucide="lock" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+                        </div>
+                        <span class="text-[11px] uppercase tracking-widest text-cream-200/60">1º</span>
+                    </div>
+
+                    <div id="lock-2" class="flex flex-col items-center gap-2">
+                        <div class="lock-icon w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-wine-950 border-2 border-gold-400/50 flex items-center justify-center text-gold-400/80 transition-all duration-500">
+                            <i data-lucide="lock" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+                        </div>
+                        <span class="text-[11px] uppercase tracking-widest text-cream-200/60">2º</span>
+                    </div>
+
+                    <div id="lock-3" class="flex flex-col items-center gap-2">
+                        <div class="lock-icon w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-wine-950 border-2 border-gold-400/50 flex items-center justify-center text-gold-400/80 transition-all duration-500">
+                            <i data-lucide="lock" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+                        </div>
+                        <span class="text-[11px] uppercase tracking-widest text-cream-200/60">3º</span>
+                    </div>
+                </div>
+
+                <!-- Current Riddle Card -->
+                <div class="bg-wine-950/70 border border-gold-400/25 rounded-2xl p-6 sm:p-8 text-center">
+                    <p id="riddle-step" class="text-gold-400 text-xs uppercase tracking-[0.25em] mb-3 font-medium">
+                        Pergunta 1 de 3
+                    </p>
+                    <h3 id="riddle-question" class="font-serif text-xl sm:text-2xl text-cream-50 mb-6">
+                        Onde tudo começou entre a gente?
+                    </h3>
+
+                    <div id="riddle-options" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 max-w-2xl mx-auto"></div>
+
+                    <p id="riddle-feedback" class="mt-5 text-sm min-h-[22px] font-serif italic text-gold-200"></p>
+                </div>
+
+                <div class="text-center mt-6">
+                    <button type="button" id="skip-game-btn" class="text-cream-200/50 hover:text-gold-200 text-xs underline underline-offset-4 transition-colors">
+                        Pular jogo e ver o presente
+                    </button>
+                </div>
+            </div>
+
+            <!-- Gift Reveal (Hidden until unlocked) -->
+            <div id="gift-reveal-container" class="hidden">
+                <div class="text-center mb-10 card-glass border-gold-400/60 rounded-3xl p-8 sm:p-10 shadow-[0_0_40px_rgba(212,175,55,0.22)]">
+                    <span class="inline-block bg-gold-400 text-wine-950 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-5">
+                        Surpresa Desbloqueada!
+                    </span>
+                    <h3 class="font-serif text-2xl sm:text-3xl md:text-4xl text-cream-50 leading-snug mb-4">
+                        O seu presente é uma <span class="text-gold-200 font-bold">viagem romântica a dois</span> para quando você voltar!
+                    </h3>
+                    <p class="text-cream-200/90 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed font-light">
+                        Sem pressa, sem alarme e sem olhar para o relógio — só nós dois matando a saudade e criando novas memórias juntos.
+                    </p>
+                    <p class="font-serif italic text-gold-200 text-lg sm:text-xl mt-6">
+                        Qual lugar você prefere para o nosso chalé?
+                    </p>
+                </div>
+
+                <!-- Two Selectable Chalet Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                    <button type="button" data-choice="cidade" class="gift-choice card-glass rounded-3xl p-8 text-left relative transition-all duration-300 hover:border-gold-400/60 hover:-translate-y-1 focus:outline-none group w-full">
+                        <span class="choice-badge hidden absolute top-5 right-5 bg-gold-400 text-wine-950 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-lg">
+                            Escolhido! ✨
+                        </span>
+                        <div class="w-14 h-14 rounded-full bg-wine-800 border border-gold-400/40 flex items-center justify-center mb-6 text-gold-400 group-hover:scale-105 transition-transform">
+                            <i data-lucide="building-2" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-serif text-2xl text-cream-50 mb-3 group-hover:text-gold-200 transition-colors">
+                            Chalé na Cidade
+                        </h3>
+                        <p class="text-cream-200/85 text-sm sm:text-base leading-relaxed font-light">
+                            Charme urbano, cafés aconchegantes, luzes bonitas, um jantar especial a dois e todo o conforto pra gente curtir bem juntinhos.
+                        </p>
+                    </button>
+
+                    <button type="button" data-choice="mato" class="gift-choice card-glass rounded-3xl p-8 text-left relative transition-all duration-300 hover:border-gold-400/60 hover:-translate-y-1 focus:outline-none group w-full">
+                        <span class="choice-badge hidden absolute top-5 right-5 bg-gold-400 text-wine-950 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-lg">
+                            Escolhido! ✨
+                        </span>
+                        <div class="w-14 h-14 rounded-full bg-wine-800 border border-gold-400/40 flex items-center justify-center mb-6 text-gold-400 group-hover:scale-105 transition-transform">
+                            <i data-lucide="trees" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-serif text-2xl text-cream-50 mb-3 group-hover:text-gold-200 transition-colors">
+                            Chalé no Meio do Mato
+                        </h3>
+                        <p class="text-cream-200/85 text-sm sm:text-base leading-relaxed font-light">
+                            Natureza ao redor, lareira quentinha, céu estrelado, silêncio, ar puro e paz total para desligar do mundo e ficar só nós dois.
+                        </p>
+                    </button>
+                </div>
+
+                <!-- Personalized confirmation message -->
+                <div id="choice-feedback" class="mt-8 text-center transition-all duration-500 opacity-0 translate-y-2 pointer-events-none">
+                    <div class="inline-block card-glass border-gold-400/60 rounded-2xl px-6 py-4 shadow-[0_0_25px_rgba(212,175,55,0.2)]">
+                        <p id="choice-feedback-text" class="font-serif italic text-gold-200 text-lg sm:text-xl"></p>
+                        <p class="text-cream-200/70 text-xs mt-1.5 font-light">Você pode trocar de opção quando quiser — o que importa é ir com você.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. INTERACTIVE HUG / KISS BUTTON -->
+        <section class="py-16 px-4 text-center reveal">
+            <div class="max-w-xl mx-auto card-glass rounded-3xl p-8 sm:p-12">
+                <h2 class="font-serif text-2xl sm:text-3xl text-cream-50 mb-3">
+                    Quer um carinho agora?
+                </h2>
+                <p class="text-cream-200/80 text-sm sm:text-base mb-8 font-light">
+                    Mesmo que eu não esteja te abraçando neste segundo, clique abaixo para sentir o meu amor.
+                </p>
+
+                <button type="button" id="hug-btn" class="btn-gold text-wine-950 font-semibold tracking-wider uppercase text-xs sm:text-sm px-8 py-4 rounded-full inline-flex items-center justify-center gap-3 w-full sm:w-auto">
+                    <span>Receber um abraço / Mandar beijo</span>
+                    <i data-lucide="heart" class="w-4 h-4 fill-wine-950"></i>
+                </button>
+
+                <p id="hug-message" class="mt-6 font-serif italic text-gold-200 text-lg min-h-[28px] transition-opacity duration-500 opacity-0">
+                    Um abraço bem apertado e um beijo cheio de amor para você, Nina!
+                </p>
+            </div>
+        </section>
+
+        <!-- 5. INTERACTIVE HUG / KISS BUTTON REMOVED -->
+
+        <!-- 6. ROMANTIC FOOTER REMOVED -->
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize Lucide icons safely
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+
+            // ==========================================
+            // 1. CANVAS HELPERS & SNOWFALL
+            // ==========================================
+            const snowCanvas = document.getElementById('snow-canvas');
+            const snowCtx = snowCanvas.getContext('2d');
+            const celCanvas = document.getElementById('celebration-canvas');
+            const celCtx = celCanvas.getContext('2d');
+
+            function resizeCanvas(canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+
+            resizeCanvas(snowCanvas);
+            resizeCanvas(celCanvas);
+
+            let snowflakes = [];
+            function createSnowflakes() {
+                const count = Math.min(90, Math.floor((window.innerWidth * window.innerHeight) / 14000));
+                snowflakes = [];
+                for (let i = 0; i < count; i++) {
+                    snowflakes.push({
+                        x: Math.random() * snowCanvas.width,
+                        y: Math.random() * snowCanvas.height,
+                        r: Math.random() * 2.4 + 0.8,
+                        speedY: Math.random() * 0.8 + 0.35,
+                        speedX: Math.random() * 0.4 - 0.2,
+                        opacity: Math.random() * 0.55 + 0.2
+                    });
+                }
+            }
+
+            createSnowflakes();
+
+            function drawSnow() {
+                snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+                for (const flake of snowflakes) {
+                    snowCtx.beginPath();
+                    snowCtx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+                    snowCtx.fillStyle = `rgba(253, 250, 245, ${flake.opacity})`;
+                    snowCtx.fill();
+
+                    flake.y += flake.speedY;
+                    flake.x += flake.speedX;
+
+                    if (flake.y > snowCanvas.height + 5) {
+                        flake.y = -5;
+                        flake.x = Math.random() * snowCanvas.width;
+                    }
+                    if (flake.x > snowCanvas.width + 5) flake.x = -5;
+                    if (flake.x < -5) flake.x = snowCanvas.width + 5;
+                }
+                requestAnimationFrame(drawSnow);
+            }
+
+            drawSnow();
+
+            // ==========================================
+            // 2. CELEBRATION HEARTS & STARS
+            // ==========================================
+            let particles = [];
+            const symbols = ['heart', 'star'];
+            const colors = ['#d4af37', '#f3e5ab', '#e8d07c', '#fdfaf5'];
+
+            function spawnCelebration(amount = 40) {
+                for (let i = 0; i < amount; i++) {
+                    particles.push({
+                        x: Math.random() * celCanvas.width,
+                        y: celCanvas.height + Math.random() * 40,
+                        vx: (Math.random() - 0.5) * 3.2,
+                        vy: -(Math.random() * 4.5 + 3.2),
+                        size: Math.random() * 10 + 8,
+                        alpha: 1,
+                        decay: Math.random() * 0.008 + 0.006,
+                        rotation: Math.random() * Math.PI * 2,
+                        rotSpeed: (Math.random() - 0.5) * 0.08,
+                        type: symbols[Math.floor(Math.random() * symbols.length)],
+                        color: colors[Math.floor(Math.random() * colors.length)]
+                    });
+                }
+            }
+
+            function drawHeart(ctx, size) {
+                ctx.beginPath();
+                const s = size / 2;
+                ctx.moveTo(0, s * 0.4);
+                ctx.bezierCurveTo(s, -s * 0.5, s * 1.4, s * 0.6, 0, s * 1.4);
+                ctx.bezierCurveTo(-s * 1.4, s * 0.6, -s, -s * 0.5, 0, s * 0.4);
+                ctx.fill();
+            }
+
+            function drawStar(ctx, size) {
+                ctx.beginPath();
+                const spikes = 5;
+                const outer = size * 0.6;
+                const inner = size * 0.25;
+                let rot = Math.PI / 2 * 3;
+                const step = Math.PI / spikes;
+                ctx.moveTo(0, -outer);
+                for (let i = 0; i < spikes; i++) {
+                    ctx.lineTo(Math.cos(rot) * outer, Math.sin(rot) * outer);
+                    rot += step;
+                    ctx.lineTo(Math.cos(rot) * inner, Math.sin(rot) * inner);
+                    rot += step;
+                }
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            function animateCelebration() {
+                celCtx.clearRect(0, 0, celCanvas.width, celCanvas.height);
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.03; // gentle gravity
+                    p.rotation += p.rotSpeed;
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+
+                    celCtx.save();
+                    celCtx.translate(p.x, p.y);
+                    celCtx.rotate(p.rotation);
+                    celCtx.globalAlpha = Math.max(0, p.alpha);
+                    celCtx.fillStyle = p.color;
+                    if (p.type === 'heart') {
+                        drawHeart(celCtx, p.size);
+                    } else {
+                        drawStar(celCtx, p.size);
+                    }
+                    celCtx.restore();
+                }
+                requestAnimationFrame(animateCelebration);
+            }
+
+            animateCelebration();
+
+            window.addEventListener('resize', () => {
+                resizeCanvas(snowCanvas);
+                resizeCanvas(celCanvas);
+                createSnowflakes();
+            });
+
+            // ==========================================
+            // 3. SCROLL REVEAL
+            // ==========================================
+            const revealEls = document.querySelectorAll('.reveal');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            revealEls.forEach(el => observer.observe(el));
+
+            // ==========================================
+            // 4. INTERACTIVE LOVE LETTER
+            // ==========================================
+            const openLetterBtn = document.getElementById('open-letter-btn');
+            const closeLetterBtn = document.getElementById('close-letter-btn');
+            const envelopeFront = document.getElementById('envelope-front');
+            const letterContent = document.getElementById('letter-content');
+
+            if (openLetterBtn) {
+                openLetterBtn.addEventListener('click', () => {
+                    envelopeFront.classList.add('hidden');
+                    letterContent.classList.add('open');
+                    spawnCelebration(30);
+                });
+            }
+
+            if (closeLetterBtn) {
+                closeLetterBtn.addEventListener('click', () => {
+                    letterContent.classList.remove('open');
+                    setTimeout(() => {
+                        envelopeFront.classList.remove('hidden');
+                    }, 450);
+                });
+            }
+
+            // ==========================================
+            // 5. 3 GOLDEN PADLOCKS MINI-GAME
+            // ==========================================
+            const riddles = [
+                {
+                    step: 'Pergunta 1 de 3',
+                    question: 'Quem chamou primeiro no nosso match?',
+                    options: ['Eu', 'Você', 'Os dois ao mesmo tempo'],
+                    answer: 'Eu',
+                    success: 'Acertou! Não resisti e fui logo te chamar.'
+                },
+                {
+                    step: 'Pergunta 2 de 3',
+                    question: 'Qual o nome do nosso primeiro café date?',
+                    options: ['Moa', 'Café Central', 'Bistrô da Praça'],
+                    answer: 'Moa',
+                    success: 'Isso mesmo! No Moa, onde o tempo já começou a perder a hora.'
+                },
+                {
+                    step: 'Pergunta 3 de 3',
+                    question: 'Como eu quero passar os nossos dias quando você voltar?',
+                    options: ['Grudadinho em você', 'Correndo de relógio', 'Em silêncio separado'],
+                    answer: 'Grudadinho em você',
+                    success: 'Todos os cadeados abertos! Olha o que te espera...'
+                }
+            ];
+
+            let currentRiddle = 0;
+            const riddleStepEl = document.getElementById('riddle-step');
+            const riddleQuestionEl = document.getElementById('riddle-question');
+            const riddleOptionsEl = document.getElementById('riddle-options');
+            const riddleFeedbackEl = document.getElementById('riddle-feedback');
+            const giftGameContainer = document.getElementById('gift-game-container');
+            const giftRevealContainer = document.getElementById('gift-reveal-container');
+            const skipGameBtn = document.getElementById('skip-game-btn');
+
+            function unlockPadlock(index) {
+                const wrapper = document.getElementById(`lock-${index + 1}`);
+                if (!wrapper) return;
+                const iconBox = wrapper.querySelector('.lock-icon');
+                if (!iconBox) return;
+
+                iconBox.classList.add('lock-unlocked');
+                iconBox.innerHTML = '<i data-lucide="lock-open" class="w-6 h-6 sm:w-7 sm:h-7"></i>';
+                if (window.lucide) {
+                    lucide.createIcons({ nodes: [iconBox] });
+                }
+            }
+
+            function revealGift() {
+                spawnCelebration(70);
+                giftGameContainer.classList.add('hidden');
+                giftRevealContainer.classList.remove('hidden');
+                giftRevealContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            function renderRiddle() {
+                const item = riddles[currentRiddle];
+                riddleStepEl.textContent = item.step;
+                riddleQuestionEl.textContent = item.question;
+                riddleFeedbackEl.textContent = '';
+                riddleOptionsEl.innerHTML = '';
+
+                item.options.forEach(option => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = option;
+                    btn.className = 'px-5 py-3.5 rounded-full border border-gold-400/40 bg-wine-800/80 text-cream-50 text-sm font-medium hover:border-gold-200 hover:bg-wine-700 transition-all duration-200 focus:outline-none';
+                    btn.addEventListener('click', () => handleAnswer(option, btn, item));
+                    riddleOptionsEl.appendChild(btn);
+                });
+            }
+
+            function handleAnswer(selected, btn, item) {
+                if (selected === item.answer) {
+                    Array.from(riddleOptionsEl.children).forEach(b => b.disabled = true);
+                    btn.classList.remove('bg-wine-800/80', 'border-gold-400/40', 'text-cream-50');
+                    btn.classList.add('bg-gold-400', 'border-gold-200', 'text-wine-950', 'font-bold');
+
+                    riddleFeedbackEl.textContent = item.success;
+                    unlockPadlock(currentRiddle);
+                    spawnCelebration(35);
+
+                    setTimeout(() => {
+                        currentRiddle++;
+                        if (currentRiddle < riddles.length) {
+                            renderRiddle();
+                        } else {
+                            revealGift();
+                        }
+                    }, 1100);
+                } else {
+                    riddleFeedbackEl.textContent = 'Quase! Tenta outra opção, meu amor...';
+                    btn.classList.add('opacity-50');
+                }
+            }
+
+            if (skipGameBtn) {
+                skipGameBtn.addEventListener('click', () => {
+                    for (let i = 0; i < 3; i++) unlockPadlock(i);
+                    revealGift();
+                });
+            }
+
+            renderRiddle();
+
+            // ==========================================
+            // 6. CHALET SELECTION
+            // ==========================================
+            const choiceButtons = document.querySelectorAll('.gift-choice');
+            const choiceFeedback = document.getElementById('choice-feedback');
+            const choiceFeedbackText = document.getElementById('choice-feedback-text');
+
+            const choiceMessages = {
+                cidade: 'Anotado! Vai ser um chalé na cidade cheio de charme pra gente quando você voltar.',
+                mato: 'Anotado! Vai ser um chalé no meio do mato, só nós dois e a natureza quando você voltar.'
+            };
+
+            choiceButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const choice = btn.getAttribute('data-choice');
+
+                    choiceButtons.forEach(card => {
+                        card.classList.remove('border-gold-400', 'shadow-[0_0_30px_rgba(212,175,55,0.35)]', 'bg-wine-800/80');
+                        const badge = card.querySelector('.choice-badge');
+                        if (badge) badge.classList.add('hidden');
+                    });
+
+                    btn.classList.add('border-gold-400', 'shadow-[0_0_30px_rgba(212,175,55,0.35)]', 'bg-wine-800/80');
+                    const activeBadge = btn.querySelector('.choice-badge');
+                    if (activeBadge) activeBadge.classList.remove('hidden');
+
+                    spawnCelebration(45);
+
+                    choiceFeedbackText.textContent = choiceMessages[choice];
+                    choiceFeedback.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
